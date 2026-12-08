@@ -64,6 +64,7 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  .respiro.attivo .respiro-cerchio { animation: none !important; transform: scale(.92); }
 }
 
 body {
@@ -1006,32 +1007,6 @@ html[data-tema="alba"] .chip[aria-pressed="true"] { color: #fff8ec; }
 
 .diario-bottoni { display: flex; gap: .5rem; flex-wrap: wrap; }
 
-/* ---------- piede ---------- */
-.piede {
-  padding: 4rem 0 3rem;
-  border-top: 1px solid var(--linea);
-  background: linear-gradient(180deg, transparent, var(--sfondo-2));
-}
-
-.piede-interno { max-width: 78ch; }
-
-.piede-titolo {
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  margin-bottom: .8rem;
-}
-
-.piede-cura {
-  font-size: .72rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--oro);
-  margin: -.2rem 0 1rem;
-}
-
-.piede-testo { color: var(--testo-2); font-size: .86rem; }
-.piede-nota { color: var(--testo-3); font-size: .76rem; margin: 1.2rem 0 0; }
-
 /* ---------- pannello della parola ---------- */
 .velo {
   position: fixed;
@@ -1458,4 +1433,425 @@ details.scheda-dettagli .dettagli-corpo em { color: var(--testo); }
 section[id] { scroll-margin-top: 88px; }
 .hero-titolo { text-wrap: balance; }
 .sezione-testa h2, .parola-nome { text-wrap: balance; }
+
+/* =========================================================
+   Attività interattive
+   ========================================================= */
+.attivita-tabs {
+  display: grid;
+  gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-bottom: 1.4rem;
+}
+
+.attivita-tab {
+  display: grid;
+  gap: .2rem;
+  text-align: left;
+  padding: 1rem 1.1rem;
+  border-radius: var(--raggio-p);
+  border: 1px solid var(--linea);
+  background: var(--vetro);
+  color: var(--testo);
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: border-color var(--transizione), background var(--transizione), transform var(--transizione);
+}
+
+.attivita-tab:hover { transform: translateY(-2px); border-color: var(--linea-forte); }
+
+.attivita-tab[aria-selected="true"] {
+  border-color: var(--oro);
+  background: linear-gradient(160deg, var(--vetro-2), var(--vetro));
+  box-shadow: 0 0 0 1px var(--oro) inset;
+}
+
+.attivita-titolo {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--testo);
+}
+
+.attivita-sotto {
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--testo-3);
+}
+
+.attivita {
+  border: 1px solid var(--linea);
+  border-radius: calc(var(--raggio) + 6px);
+  background: linear-gradient(165deg, var(--vetro-2), var(--vetro));
+  padding: clamp(1.3rem, 3vw, 2.2rem);
+  box-shadow: var(--ombra);
+}
+
+.attivita-nota {
+  color: var(--testo-2);
+  font-size: .95rem;
+  max-width: 66ch;
+}
+
+/* ---------- gioco ---------- */
+.gioco-barra {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--testo-3);
+  margin-bottom: 1.4rem;
+}
+
+.gioco-progresso {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--linea);
+  overflow: hidden;
+}
+
+.gioco-progresso span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--oro), var(--rosa));
+  transition: width 400ms cubic-bezier(.2, .7, .3, 1);
+}
+
+.gioco-frase {
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  line-height: 1.35;
+  margin: 0 0 1.4rem;
+  color: var(--testo);
+}
+
+.gioco-scelte, .gioco-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+}
+
+.gioco-feedback {
+  border-radius: var(--raggio-p);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.1rem;
+  border: 1px solid var(--linea);
+  background: var(--vetro);
+}
+
+.gioco-feedback[data-esito="giusto"] { border-left: 3px solid var(--acqua); }
+.gioco-feedback[data-esito="sbagliato"] { border-left: 3px solid var(--rosa); }
+
+.gioco-verdetto {
+  font-family: var(--sans);
+  font-size: .72rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin: 0 0 .4rem;
+}
+
+.gioco-feedback[data-esito="giusto"] .gioco-verdetto { color: var(--acqua); }
+.gioco-feedback[data-esito="sbagliato"] .gioco-verdetto { color: var(--rosa); }
+
+.gioco-feedback p:last-child { margin: 0; color: var(--testo-2); }
+
+.gioco-esito { text-align: left; }
+
+.gioco-punteggio {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  color: var(--oro);
+  margin: 0 0 .4rem;
+  line-height: 1;
+}
+
+.gioco-esito p { color: var(--testo-2); max-width: 60ch; }
+.gioco-esito p.gioco-punteggio { color: var(--oro); }
+
+/* ---------- respiro ---------- */
+.respiro {
+  display: grid;
+  gap: clamp(1.2rem, 3vw, 2.2rem);
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  align-items: center;
+}
+
+.respiro-cerchio {
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 260px;
+  border-radius: 50%;
+  border: 1px solid var(--linea-forte);
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: radial-gradient(circle at 50% 50%, var(--alone-1), transparent 68%);
+  transform: scale(.72);
+}
+
+.respiro.attivo .respiro-cerchio {
+  animation: respirare 12s ease-in-out infinite;
+}
+
+@keyframes respirare {
+  0% { transform: scale(.72); }
+  33% { transform: scale(1); }
+  50% { transform: scale(1); }
+  100% { transform: scale(.72); }
+}
+
+.respiro-fase {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  letter-spacing: .04em;
+  color: var(--testo);
+}
+
+.respiro-testo { color: var(--testo-2); font-size: .95rem; max-width: 48ch; }
+
+.respiro-tempo {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--oro);
+  margin: 0 0 1.1rem;
+}
+
+.respiro-esito { margin-top: 1.6rem; border-top: 1px solid var(--linea); padding-top: 1.2rem; }
+.respiro-esito p { color: var(--testo-2); }
+
+
+/* ---------- la mia costellazione ---------- */
+.cost-scelte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 1.1rem 0 1.4rem;
+}
+
+.cost-parola {
+  padding: .4rem .8rem;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  background: transparent;
+  color: var(--testo-2);
+  font-family: var(--sans);
+  font-size: .78rem;
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: all var(--transizione);
+}
+
+.cost-parola:hover { color: var(--testo); border-color: var(--linea-forte); }
+
+.cost-parola[aria-pressed="true"] {
+  background: var(--oro);
+  border-color: var(--oro);
+  color: #1b1405;
+  font-weight: 600;
+}
+
+html[data-tema="alba"] .cost-parola[aria-pressed="true"] { color: #fff8ec; }
+
+.cost-tela svg { width: 100%; height: auto; display: block; }
+
+.cost-punto {
+  fill: var(--testo-3);
+  opacity: .45;
+  transition: fill var(--transizione), opacity var(--transizione);
+}
+
+.cost-punto[data-scelta="true"] {
+  fill: var(--oro);
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(244, 199, 119, .9));
+}
+
+.cost-linea {
+  stroke: var(--oro);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+  opacity: .8;
+}
+
+.cost-etichetta {
+  fill: var(--testo);
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.cost-esito { margin-top: .8rem; }
+
+.cost-frase {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--testo);
+  margin: 0 0 .8rem;
+  max-width: 60ch;
+}
+
+.cost-essenze {
+  list-style: none;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  display: grid;
+  gap: .45rem;
+  max-width: 66ch;
+}
+
+.cost-essenze li { color: var(--testo-2); font-size: .92rem; }
+.cost-essenze strong { color: var(--testo); font-weight: 600; }
+
+/* ---------- diario: emozioni e voci ---------- */
+.emozioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .8rem;
+}
+
+.emozione {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  background: var(--vetro);
+  color: var(--testo-2);
+  font-family: var(--sans);
+  font-size: .78rem;
+  cursor: pointer;
+  transition: all var(--transizione);
+}
+
+.emozione span { font-size: .95rem; }
+.emozione:hover { border-color: var(--linea-forte); color: var(--testo); }
+
+.emozione[aria-pressed="true"] {
+  border-color: var(--oro);
+  color: var(--oro);
+  background: rgba(244, 199, 119, .1);
+}
+
+.voci {
+  margin-top: 2.2rem;
+  display: grid;
+  gap: .8rem;
+}
+
+.voci .occhiello { margin-bottom: 0; }
+
+.voce {
+  border: 1px solid var(--linea);
+  border-radius: var(--raggio-p);
+  background: var(--vetro);
+  padding: 1rem 1.1rem;
+}
+
+.voce-testa {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  flex-wrap: wrap;
+  margin-bottom: .5rem;
+}
+
+.voce-data {
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--testo-3);
+}
+
+.voce-emozione {
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--oro);
+  border: 1px solid var(--oro);
+  border-radius: 999px;
+  padding: .12rem .5rem;
+}
+
+.voce-elimina {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--testo-3);
+  cursor: pointer;
+  font-size: .8rem;
+  transition: color var(--transizione), border-color var(--transizione);
+}
+
+.voce-elimina:hover { color: var(--rosa); border-color: var(--rosa); }
+
+.voce p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--testo);
+}
+
+/* ---------- parola guida nel hero ---------- */
+.guida {
+  margin-top: 2.4rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--linea);
+  border-left: 2px solid var(--oro);
+  border-radius: 0 var(--raggio-p) var(--raggio-p) 0;
+  background: linear-gradient(120deg, var(--vetro), transparent);
+  max-width: 56ch;
+}
+
+.guida-etichetta {
+  font-size: .68rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--testo-3);
+  margin: 0 0 .2rem;
+}
+
+.guida-parola {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  margin: 0 0 .2rem;
+  color: var(--oro);
+  line-height: 1.2;
+}
+
+.guida-essenza {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--testo);
+  font-size: 1rem;
+  margin: 0 0 .6rem;
+}
+
+.guida-domanda { font-size: .92rem; color: var(--testo-2); margin: 0 0 .9rem; }
+
+.guida-azioni { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+
+/* ---------- adattamenti delle attività (dopo i componenti) ---------- */
+@media (max-width: 700px) {
+  .respiro { grid-template-columns: 1fr; }
+  .respiro-cerchio { width: min(230px, 62vw); margin-inline: auto; }
+  .gioco-barra { flex-wrap: wrap; row-gap: .4rem; }
+  .gioco-progresso { flex-basis: 100%; order: 3; }
+  .cost-etichetta { font-size: 13px; }
+  .guida { max-width: none; }
+}
+
 .sezione-testo, .intro-blocco p { text-wrap: pretty; }

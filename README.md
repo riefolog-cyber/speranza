@@ -26,21 +26,28 @@ Funziona anche offline (nessun font o script esterno, i dati sono in `sito/dati.
 - **Che cosa è la speranza**: tre testi introduttivi, quattro voci «non è» (non ottimismo,
   non attesa passiva, non illusione, non solitaria) e i tre passi per usare il sito.
 - **Bussola della speranza**: quiz di cinque domande che consiglia da quale parola ripartire.
+- **Tre attività interattive**: il gioco *Speranza o illusione?* (dieci affermazioni da
+  classificare, con spiegazione e punteggio), *Un minuto di silenzio* (respirazione guidata
+  con cerchio animato e domanda finale) e *La mia costellazione* (si scelgono tre parole e
+  nasce una mappa personale, salvabile nel diario).
 - **Le dodici parole**: dodici schede in tre movimenti
   (Mettersi in cammino · Attraversare la soglia · Ricominciare), con ricerca, filtri,
   contatore delle parole esplorate e costellazione di avanzamento.
 - **Pannello di una parola** con dieci stanze: Sguardo, Domande, Parola (testo biblico e
   commento), Testimonianza, Musica, Libri, Arte, Cinema, Laboratorio, Parola del Papa.
+  Da qui si può eleggere la **parola guida**, che compare in copertina con una domanda del giorno.
 - **Biblioteca, playlist e schermi**: 33 canzoni, 23 libri, 29 film e 28 opere d'arte
   raccolti e filtrabili.
-- **Diario della speranza**: textarea con salvataggio automatico nel browser,
-  domanda del giorno, esportazione in `.txt`.
+- **Diario della speranza**: voci multiple con data, ora e **emozione** (fiducia, gratitudine,
+  desiderio, fatica, paura), domanda del giorno, eliminazione delle singole voci ed
+  esportazione in `.txt`.
 - **Due atmosfere**: "notte" (predefinita) e "alba", con preferenza memorizzata.
 
-Interazioni: cielo stellato animato su canvas, ricerca e filtri, quiz, pannello laterale con
-schede, spunta delle domande, progresso salvato in `localStorage`, tema chiaro/scuro,
-navigazione da tastiera (frecce per cambiare parola, `Esc` per chiudere), link diretti
-`#parola-1` … `#parola-12`.
+Interazioni: cielo stellato animato su canvas, ricerca e filtri, quiz, tre attività (gioco,
+respirazione guidata, costellazione personale), pannello laterale con schede, spunta delle
+domande, parola guida in copertina, diario con emozioni, progresso salvato in `localStorage`,
+tema chiaro/scuro, navigazione da tastiera (frecce per cambiare parola, `Esc` per chiudere),
+link diretti `#parola-1` … `#parola-12`.
 
 ## Cosa è stato tolto
 

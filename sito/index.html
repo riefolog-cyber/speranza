@@ -25,7 +25,8 @@
   <nav class="nav" aria-label="Sezioni del percorso">
     <a href="#speranza">La speranza</a>
     <a href="#bussola">Bussola</a>
-    <a href="#parole">Le dodici parole</a>
+    <a href="#attivita">Attività</a>
+    <a href="#parole">Le parole</a>
     <a href="#biblioteca">Biblioteca</a>
     <a href="#diario">Diario</a>
   </nav>
@@ -60,6 +61,7 @@
         <blockquote>Spera nel Signore, sii forte, si rinsaldi il tuo cuore e spera nel Signore.</blockquote>
         <figcaption>Salmo 27,14</figcaption>
       </figure>
+      <div class="guida" id="guida" aria-live="polite"></div>
     </div>
     <a class="scorri" href="#speranza" aria-label="Scorri al contenuto"><span aria-hidden="true"></span></a>
   </section>
@@ -93,6 +95,20 @@
     </div>
   </section>
 
+
+  <section class="sezione" id="attivita">
+    <div class="contenitore">
+      <div class="sezione-testa">
+        <p class="occhiello">Laboratori digitali</p>
+        <h2>Tre attività da fare adesso</h2>
+        <p class="sezione-testo">Non solo da leggere: tre esercizi brevi per allenare lo sguardo. Si possono fare da soli, in coppia o con tutta la classe.</p>
+      </div>
+      <div class="attivita-tabs" id="attivita-tabs" role="tablist" aria-label="Attività interattive"></div>
+      <div class="attivita" id="attivita-cornice">
+        <div id="attivita-corpo"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="sezione" id="parole">
     <div class="contenitore">
@@ -138,34 +154,28 @@
       <div class="sezione-testa">
         <p class="occhiello">Il tuo spazio</p>
         <h2>Diario della speranza</h2>
-        <p class="sezione-testo">Una domanda, una frase, una promessa: ciò che scrivi resta soltanto sul tuo dispositivo, nessun dato lascia il browser.</p>
+        <p class="sezione-testo">Una domanda, una frase, una promessa: ogni voce resta con la data e con l'emozione del momento, come un cammino che prende forma.</p>
       </div>
       <div class="diario-griglia">
         <div class="diario-domanda" id="diario-domanda"></div>
         <div class="diario-scrittura">
-          <label for="diario-testo" class="visually-hidden">Scrivi nel diario</label>
-          <textarea id="diario-testo" rows="10" placeholder="Oggi la speranza ha la forma di..."></textarea>
+          <div class="emozioni" id="diario-emozioni" role="group" aria-label="Come ti senti adesso"></div>
+          <label for="diario-testo" class="visually-hidden">Scrivi una nuova voce del diario</label>
+          <textarea id="diario-testo" rows="6" placeholder="Oggi la speranza ha la forma di..."></textarea>
           <div class="diario-barra">
-            <span id="diario-stato">Salvataggio automatico attivo</span>
+            <span id="diario-stato">Scrivi, scegli un'emozione e aggiungi la voce</span>
             <div class="diario-bottoni">
-              <button class="bottone bottone-minuto" id="diario-scarica" type="button">Scarica il diario</button>
-              <button class="bottone bottone-minuto" id="diario-svuota" type="button">Svuota</button>
+              <button class="bottone bottone-pieno bottone-minuto" id="diario-aggiungi" type="button">Aggiungi al diario</button>
+              <button class="bottone bottone-minuto" id="diario-scarica" type="button">Scarica</button>
+              <button class="bottone bottone-minuto" id="diario-svuota" type="button">Svuota tutto</button>
             </div>
           </div>
         </div>
       </div>
+      <div class="voci" id="diario-voci" aria-live="polite"></div>
     </div>
   </section>
 </main>
-
-<footer class="piede">
-  <div class="contenitore piede-interno">
-    <p class="piede-titolo">Speranza · Dodici parole per abitare il futuro</p>
-    <p class="piede-cura">A cura del prof. Riefolo Giovanni, docente IRC al Ferraris Fermi di Verona</p>
-    <p class="piede-testo">Percorso tematico sulla speranza costruito a partire dai contenuti di un sussidio per giovani: testi rielaborati, riferimenti alle opere mantenuti, senza testi di preghiera e senza riferimenti a celebrazioni particolari. Le citazioni musicali e letterarie sono proposte in forma di analisi e brevi estratti.</p>
-    <p class="piede-nota">I tuoi dati (parole esplorate, diario, atmosfera) restano in questo browser.</p>
-  </div>
-</footer>
 
 <div class="velo" id="velo" hidden></div>
 <aside class="pannello" id="pannello" role="dialog" aria-modal="true" aria-labelledby="pannello-titolo" hidden>

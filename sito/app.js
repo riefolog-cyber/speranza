@@ -524,6 +524,7 @@
       '<div class="parola-azioni">' +
       '<button class="badge" id="badge-esplorata" type="button" data-fatta="' + fatta +
       '" aria-pressed="' + fatta + '">' + (fatta ? '✦ esplorata' : 'Segna come esplorata') + '</button>' +
+      '<button class="bottone bottone-minuto" type="button" id="pannello-guida" aria-pressed="false">Scegli come parola guida</button>' +
       '<button class="bottone bottone-minuto" type="button" id="pannello-diario">Scrivi nel diario</button>' +
       '</div></header>' +
       '<div class="tabs" role="tablist" aria-label="Stanze della parola"></div>' +
@@ -536,6 +537,7 @@
         (i === 0) + '">' + esc(t.label) + '</button>';
     }).join('');
     disegnaTab(tabs, 'sguardo');
+    aggiornaBottoneGuida();
 
     velo.hidden = false;
     pannello.hidden = false;
@@ -621,6 +623,10 @@
           store.scrivi('domande', domandeFatte);
           voce.setAttribute('data-fatta', String(pos === -1));
           voce.setAttribute('aria-checked', String(pos === -1));
+          return;
+        }
+        if (e.target.closest('#pannello-guida') && stato.parolaAperta != null) {
+          impostaGuida(stato.parolaAperta);
           return;
         }
         if (e.target.closest('#pannello-diario')) {
@@ -815,44 +821,162 @@
       '<button type="button" id="altra-domanda">Un\'altra domanda</button>';
   }
 
+  var EMOZIONI = [
+    { id: 'fiducia', etichetta: 'Fiducia', segno: '✧' },
+    { id: 'gratitudine', etichetta: 'Gratitudine', segno: '✷' },
+    { id: 'desiderio', etichetta: 'Desiderio', segno: '✦' },
+    { id: 'fatica', etichetta: 'Fatica', segno: '○' },
+    { id: 'paura', etichetta: 'Paura', segno: '△' }
+  ];
+
+  var vociDiario = caricaVoci();
+  var emozioneScelta = '';
+
+  function caricaVoci() {
+    var voci = store.leggi('diarioVoci', null);
+    if (!voci) {
+      var vecchio = store.leggi('diario', '');
+      voci = [];
+      if (typeof vecchio === 'string' && vecchio.trim()) {
+        voci.push({ ts: Date.now(), emozione: '', testo: vecchio.trim() });
+        store.scrivi('diarioVoci', voci);
+      }
+    }
+    if (!Array.isArray(voci)) voci = [];
+    return voci.filter(function (v) {
+      return v && typeof v.testo === 'string' && v.testo.trim();
+    });
+  }
+
+  function dataVoce(ts) {
+    var d = new Date(ts);
+    var mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+    return d.getDate() + ' ' + mesi[d.getMonth()] + ' ' + d.getFullYear() +
+      ' · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
+  function emozioneDi(id) {
+    for (var i = 0; i < EMOZIONI.length; i++) if (EMOZIONI[i].id === id) return EMOZIONI[i];
+    return null;
+  }
+
+  function disegnaEmozioni() {
+    var cassa = $('#diario-emozioni');
+    if (!cassa) return;
+    cassa.innerHTML = EMOZIONI.map(function (e) {
+      var attiva = emozioneScelta === e.id;
+      return '<button class="emozione" type="button" data-emozione="' + e.id +
+        '" aria-pressed="' + attiva + '"><span aria-hidden="true">' + e.segno + '</span>' +
+        esc(e.etichetta) + '</button>';
+    }).join('');
+  }
+
+  function disegnaVoci() {
+    var cassa = $('#diario-voci');
+    if (!cassa) return;
+    if (!vociDiario.length) {
+      cassa.innerHTML = '<p class="vuoto">Ancora nessuna voce: la prima può essere una frase di poche parole.</p>';
+      return;
+    }
+    cassa.innerHTML = '<p class="occhiello">Le tue voci · ' + vociDiario.length + '</p>' +
+      vociDiario.slice(0, 60).map(function (v, i) {
+        var e = emozioneDi(v.emozione);
+        return '<article class="voce">' +
+          '<div class="voce-testa">' +
+          '<span class="voce-data">' + esc(dataVoce(v.ts)) + '</span>' +
+          (e ? '<span class="voce-emozione">' + e.segno + ' ' + esc(e.etichetta) + '</span>' : '') +
+          '<button class="voce-elimina" type="button" data-elimina="' + i +
+          '" aria-label="Elimina questa voce">✕</button>' +
+          '</div><p>' + esc(v.testo).replace(/\n/g, '<br>') + '</p></article>';
+      }).join('');
+  }
+
+  function aggiungiVoce(testo, emozione) {
+    if (!testo || !testo.trim()) return false;
+    vociDiario.unshift({ ts: Date.now(), emozione: emozione || '', testo: testo.trim() });
+    store.scrivi('diarioVoci', vociDiario);
+    disegnaVoci();
+    return true;
+  }
+
+  function testoDiario() {
+    if (!vociDiario.length) return '';
+    var righe = ['Speranza · Diario', 'Esportato il ' + new Date().toLocaleString('it-IT'), ''];
+    vociDiario.slice().reverse().forEach(function (v) {
+      var e = emozioneDi(v.emozione);
+      righe.push('— ' + dataVoce(v.ts) + (e ? ' · ' + e.etichetta : ''));
+      righe.push(v.testo);
+      righe.push('');
+    });
+    return righe.join('\n');
+  }
   function collegaDiario() {
     var area = $('#diario-testo');
     var statoTesto = $('#diario-stato');
-    var salvato = store.leggi('diario', '') || '';
-    if (area) {
-      area.value = salvato;
-      var attesa = null;
-      area.addEventListener('input', function () {
-        if (statoTesto) statoTesto.textContent = 'Salvataggio…';
-        clearTimeout(attesa);
-        attesa = setTimeout(function () {
-          store.scrivi('diario', area.value);
-          if (statoTesto) {
-            var quando = new Date();
-            var ore = ('0' + quando.getHours()).slice(-2);
-            var minuti = ('0' + quando.getMinutes()).slice(-2);
-            statoTesto.textContent = 'Salvato alle ' + ore + ':' + minuti;
-          }
-        }, 420);
+
+    disegnaEmozioni();
+    disegnaVoci();
+
+    var cassaEmozioni = $('#diario-emozioni');
+    if (cassaEmozioni) {
+      cassaEmozioni.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-emozione]');
+        if (!b) return;
+        var id = b.getAttribute('data-emozione');
+        emozioneScelta = emozioneScelta === id ? '' : id;
+        disegnaEmozioni();
       });
     }
+
     var domandaCassa = $('#diario-domanda');
     if (domandaCassa) {
       domandaCassa.addEventListener('click', function (e) {
         if (e.target.id === 'altra-domanda') { indiceDomanda += 1; disegnaDomanda(); }
       });
     }
+
+    var aggiungi = $('#diario-aggiungi');
+    if (aggiungi) {
+      aggiungi.addEventListener('click', function () {
+        var testo = area ? area.value : '';
+        if (!testo.trim()) {
+          if (statoTesto) statoTesto.textContent = 'Scrivi almeno una frase';
+          if (area) area.focus();
+          return;
+        }
+        aggiungiVoce(testo, emozioneScelta);
+        if (area) { area.value = ''; area.focus(); }
+        emozioneScelta = '';
+        disegnaEmozioni();
+        if (statoTesto) {
+          statoTesto.textContent = 'Voce aggiunta alle ' +
+            ('0' + new Date().getHours()).slice(-2) + ':' + ('0' + new Date().getMinutes()).slice(-2);
+        }
+      });
+    }
+
+    var vociCassa = $('#diario-voci');
+    if (vociCassa) {
+      vociCassa.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-elimina]');
+        if (!b) return;
+        if (!window.confirm('Eliminare questa voce?')) return;
+        vociDiario.splice(parseInt(b.getAttribute('data-elimina'), 10), 1);
+        store.scrivi('diarioVoci', vociDiario);
+        disegnaVoci();
+      });
+    }
+
     var scarica = $('#diario-scarica');
     if (scarica) {
       scarica.addEventListener('click', function () {
-        var testo = (area && area.value) || '';
-        if (!testo.trim()) {
-          scarica.textContent = 'Il diario è vuoto';
-          setTimeout(function () { scarica.textContent = 'Scarica il diario'; }, 2000);
+        var testo = testoDiario();
+        if (!testo) {
+          scarica.textContent = 'Diario vuoto';
+          setTimeout(function () { scarica.textContent = 'Scarica'; }, 2000);
           return;
         }
-        var contenuto = 'Speranza · Diario\n' + new Date().toLocaleString('it-IT') + '\n\n' + testo + '\n';
-        var blob = new Blob([contenuto], { type: 'text/plain;charset=utf-8' });
+        var blob = new Blob([testo], { type: 'text/plain;charset=utf-8' });
         var link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = 'diario-speranza.txt';
@@ -862,21 +986,443 @@
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 1500);
       });
     }
+
     var svuota = $('#diario-svuota');
     if (svuota) {
       svuota.addEventListener('click', function () {
-        if (!area) return;
-        if (!window.confirm('Vuoi cancellare tutto il diario? L\'operazione non si può annullare.')) return;
-        area.value = '';
-        store.scrivi('diario', '');
+        if (!vociDiario.length) {
+          if (statoTesto) statoTesto.textContent = 'Il diario è già vuoto';
+          return;
+        }
+        if (!window.confirm('Vuoi cancellare tutte le voci? L\'operazione non si può annullare.')) return;
+        vociDiario = [];
+        store.scrivi('diarioVoci', vociDiario);
+        disegnaVoci();
         if (statoTesto) statoTesto.textContent = 'Diario svuotato';
       });
     }
   }
 
+
+
   /* ---------------------------------------------------------
-     Barra: stato, avanzamento di lettura, sezione attiva
+     Parola guida del percorso
      --------------------------------------------------------- */
+  var guidaN = store.leggi('guida', 0) || 0;
+
+  function disegnaGuida() {
+    var cassa = $('#guida');
+    if (!cassa) return;
+    var p = guidaN ? parola(guidaN) : null;
+    if (!p) {
+      cassa.hidden = true;
+      cassa.innerHTML = '';
+      return;
+    }
+    var oggi = new Date();
+    var seme = oggi.getFullYear() * 372 + oggi.getMonth() * 31 + oggi.getDate();
+    var domanda = p.domande.length ? p.domande[seme % p.domande.length] : '';
+    var attiva = stato.parolaAperta === p.n;
+    cassa.hidden = false;
+    cassa.innerHTML =
+      '<p class="guida-etichetta">La tua parola guida</p>' +
+      '<p class="guida-parola">' + esc(p.nome) + '</p>' +
+      '<p class="guida-essenza">' + esc(p.essenza) + '</p>' +
+      (domanda ? '<p class="guida-domanda">' + esc(domanda) + '</p>' : '') +
+      '<div class="guida-azioni">' +
+      '<a class="bottone bottone-minuto" href="#parola-' + p.n + '">Apri la parola</a>' +
+      '<button class="bottone bottone-minuto" type="button" id="guida-togli">Togli</button>' +
+      '</div>';
+    void attiva;
+  }
+
+  function impostaGuida(n) {
+    guidaN = (guidaN === n) ? 0 : n;
+    store.scrivi('guida', guidaN);
+    disegnaGuida();
+    aggiornaBottoneGuida();
+  }
+
+  function aggiornaBottoneGuida() {
+    var b = $('#pannello-guida');
+    if (!b || stato.parolaAperta == null) return;
+    var attiva = guidaN === stato.parolaAperta;
+    b.textContent = attiva ? '✦ è la tua parola guida' : 'Scegli come parola guida';
+    b.setAttribute('aria-pressed', String(attiva));
+  }
+
+  function collegaGuida() {
+    var cassa = $('#guida');
+    if (cassa) {
+      cassa.addEventListener('click', function (e) {
+        if (e.target.id === 'guida-togli') { impostaGuida(guidaN); }
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Attività interattive: gioco, respiro, costellazione
+     --------------------------------------------------------- */
+  var ATTIVITA = [
+    { id: 'gioco', titolo: 'Speranza o illusione?', sottotitolo: 'Dieci affermazioni da smascherare' },
+    { id: 'respiro', titolo: 'Un minuto di silenzio', sottotitolo: 'Respirazione guidata' },
+    { id: 'costellazione', titolo: 'La mia costellazione', sottotitolo: 'Tre parole per adesso' }
+  ];
+  var attivitaScelta = 'gioco';
+
+  var GIOCO = [
+    { testo: '«Vedrai che andrà tutto bene: non pensarci.»', speranza: false,
+      perche: 'È ottimismo: rassicura e basta, senza guardare in faccia la realtà.' },
+    { testo: '«Non so come finirà, ma vale la pena provarci.»', speranza: true,
+      perche: 'Speranza: non chiede garanzie, chiede di muoversi.' },
+    { testo: '«Aspetto che qualcuno sistemi le cose.»', speranza: false,
+      perche: 'È attesa passiva: la speranza non delega, si fa carico di un passo.' },
+    { testo: '«So che c\'è una possibilità e voglio costruirla oggi.»', speranza: true,
+      perche: 'Speranza operosa: il futuro si prepara nel presente.' },
+    { testo: '«Se lo desidero abbastanza, accadrà.»', speranza: false,
+      perche: 'È illusione: confonde il desiderio con una garanzia.' },
+    { testo: '«Il dolore c\'è, e non avrà l\'ultima parola.»', speranza: true,
+      perche: 'Speranza: attraversa il dolore senza esserne schiacciata.' },
+    { testo: '«Sperare è chiudere gli occhi davanti ai problemi.»', speranza: false,
+      perche: 'È illusione: la speranza è l\'opposto della fuga.' },
+    { testo: '«Non spero da solo: qualcuno cammina con me.»', speranza: true,
+      perche: 'La speranza è plurale: si tiene in piedi insieme.' },
+    { testo: '«Se non ho garanzie, non vale la pena muoversi.»', speranza: false,
+      perche: 'È la pretesa di garanzia: la speranza convive con l\'incertezza.' },
+    { testo: '«Posso fare un passo piccolo, anche senza sapere tutto.»', speranza: true,
+      perche: 'Speranza: il passo possibile, non quello perfetto.' }
+  ];
+  var gioco = { i: 0, giuste: 0, scelto: null, finito: false };
+
+  function disegnaAttivitaTabs() {
+    var cassa = $('#attivita-tabs');
+    if (!cassa) return;
+    cassa.innerHTML = ATTIVITA.map(function (a) {
+      var attiva = attivitaScelta === a.id;
+      return '<button class="attivita-tab" type="button" role="tab" data-attivita="' + a.id +
+        '" aria-selected="' + attiva + '"><span class="attivita-titolo">' + esc(a.titolo) +
+        '</span><span class="attivita-sotto">' + esc(a.sottotitolo) + '</span></button>';
+    }).join('');
+  }
+
+  function disegnaAttivita() {
+    var cassa = $('#attivita-corpo');
+    if (!cassa) return;
+    if (attivitaScelta === 'gioco') {
+      cassa.innerHTML = '<div class="gioco">' +
+        '<div class="gioco-barra"><span id="gioco-passo">Affermazione 1 di 10</span>' +
+        '<span class="gioco-progresso"><span id="gioco-barra"></span></span>' +
+        '<span id="gioco-punti">0 punti</span></div><div id="gioco-area"></div></div>';
+      aggiornaGioco();
+    } else if (attivitaScelta === 'respiro') {
+      cassa.innerHTML = respiroHTML();
+      aggiornaRespiro();
+    } else {
+      cassa.innerHTML = costellazioneHTML();
+      disegnaCostellazione();
+    }
+    disegnaAttivitaTabs();
+  }
+  function aggiornaGioco() {
+    var area = $('#gioco-area');
+    if (!area) return;
+    var passo = $('#gioco-passo');
+    var punti = $('#gioco-punti');
+    var barra = $('#gioco-barra');
+    if (passo) passo.textContent = gioco.finito ? 'Risultato' : 'Affermazione ' + (gioco.i + 1) + ' di ' + GIOCO.length;
+    if (punti) punti.textContent = gioco.giuste + (gioco.giuste === 1 ? ' punto' : ' punti');
+    if (barra) {
+      var risposte = gioco.finito ? GIOCO.length : gioco.i + (gioco.scelto !== null ? 1 : 0);
+      barra.style.width = (risposte / GIOCO.length * 100) + '%';
+    }
+
+    if (gioco.finito) {
+      var messaggio;
+      if (gioco.giuste >= 9) messaggio = 'Occhio fino: distingui bene la speranza dalle sue imitazioni.';
+      else if (gioco.giuste >= 6) messaggio = 'Buona strada: qualche trappola ti sfugge ancora.';
+      else if (gioco.giuste >= 3) messaggio = 'La speranza ha più volti di quanto sembri: rileggi le spiegazioni.';
+      else messaggio = 'Quasi tutto sembra speranza, quasi niente lo è: ricomincia e guarda le differenze.';
+      area.innerHTML = '<div class="gioco-esito">' +
+        '<p class="gioco-punteggio">' + gioco.giuste + ' / ' + GIOCO.length + '</p>' +
+        '<p>' + esc(messaggio) + '</p>' +
+        '<div class="gioco-azioni">' +
+        '<button class="bottone bottone-pieno" type="button" data-gioco="ricomincia">Gioca ancora</button>' +
+        '<a class="bottone" href="#speranza">Rileggi le quattro trappole</a>' +
+        '</div></div>';
+      return;
+    }
+
+    var q = GIOCO[gioco.i];
+    var html = '<p class="gioco-frase">' + esc(q.testo) + '</p>';
+    if (gioco.scelto === null) {
+      html += '<div class="gioco-scelte">' +
+        '<button class="bottone bottone-pieno" type="button" data-gioco="si">È speranza</button>' +
+        '<button class="bottone" type="button" data-gioco="no">Non è speranza</button></div>';
+    } else {
+      var giusto = gioco.scelto === q.speranza;
+      html += '<div class="gioco-feedback" data-esito="' + (giusto ? 'giusto' : 'sbagliato') + '">' +
+        '<p class="gioco-verdetto">' + (giusto ? 'Esatto' : 'Non proprio') + '</p>' +
+        '<p>' + esc(q.perche) + '</p></div>' +
+        '<div class="gioco-azioni"><button class="bottone bottone-pieno" type="button" data-gioco="avanti">' +
+        (gioco.i + 1 === GIOCO.length ? 'Vedi il risultato' : 'Affermazione successiva') +
+        '</button></div>';
+    }
+    area.innerHTML = html;
+  }
+
+  function rispondiGioco(scelta) {
+    if (gioco.scelto !== null || gioco.finito) return;
+    gioco.scelto = scelta;
+    if (scelta === GIOCO[gioco.i].speranza) gioco.giuste += 1;
+    aggiornaGioco();
+  }
+
+  function avantiGioco() {
+    if (gioco.i + 1 >= GIOCO.length) gioco.finito = true;
+    else { gioco.i += 1; gioco.scelto = null; }
+    aggiornaGioco();
+  }
+
+  function ricominciaGioco() {
+    gioco = { i: 0, giuste: 0, scelto: null, finito: false };
+    aggiornaGioco();
+  }
+
+
+
+  /* ---------------------------------------------------------
+     Attività: un minuto di silenzio
+     --------------------------------------------------------- */
+  var respiro = { attivo: false, inizio: 0, timer: null };
+
+  function respiroHTML() {
+    return '<div class="respiro" id="respiro">' +
+      '<div class="respiro-cerchio"><span class="respiro-fase" id="respiro-fase">Pronto</span></div>' +
+      '<div class="respiro-dati">' +
+      '<p class="respiro-testo">Un minuto per rallentare: il cerchio si allarga quando inspiri, si stringe quando espiri. Come la speranza: prende e restituisce.</p>' +
+      '<p class="respiro-tempo"><span id="respiro-tempo">60</span> secondi</p>' +
+      '<div class="gioco-azioni">' +
+      '<button class="bottone bottone-pieno" type="button" id="respiro-avvia">Inizia</button>' +
+      '<button class="bottone" type="button" id="respiro-stop" hidden>Interrompi</button>' +
+      '</div></div></div><div id="respiro-esito"></div>';
+  }
+
+  function aggiornaRespiro() {
+    var cornice = $('#respiro');
+    var fase = $('#respiro-fase');
+    var tempo = $('#respiro-tempo');
+    var avvia = $('#respiro-avvia');
+    var stop = $('#respiro-stop');
+    if (!cornice) return;
+
+    if (!respiro.attivo) {
+      cornice.classList.remove('attivo');
+      if (fase) fase.textContent = 'Pronto';
+      if (tempo) tempo.textContent = '60';
+      if (avvia) { avvia.textContent = 'Inizia'; avvia.hidden = false; }
+      if (stop) stop.hidden = true;
+      return;
+    }
+
+    cornice.classList.add('attivo');
+    if (avvia) avvia.hidden = true;
+    if (stop) stop.hidden = false;
+    if (tempo) tempo.textContent = String(Math.max(0, Math.ceil(60 - (Date.now() - respiro.inizio) / 1000)));
+  }
+
+  function cicloRespiro() {
+    var passato = (Date.now() - respiro.inizio) / 1000;
+    if (passato >= 60) { fineRespiro(); return; }
+    var fase = $('#respiro-fase');
+    var pos = passato % 12;
+    if (fase) {
+      if (pos < 4) fase.textContent = 'Inspira';
+      else if (pos < 6) fase.textContent = 'Trattieni';
+      else fase.textContent = 'Espira';
+    }
+    var tempo = $('#respiro-tempo');
+    if (tempo) tempo.textContent = String(Math.max(0, Math.ceil(60 - passato)));
+  }
+
+  function avviaRespiro() {
+    if (respiro.attivo) return;
+    respiro.attivo = true;
+    respiro.inizio = Date.now();
+    clearInterval(respiro.timer);
+    respiro.timer = setInterval(cicloRespiro, 120);
+    aggiornaRespiro();
+  }
+
+  function interrompiRespiro(silenzioso) {
+    respiro.attivo = false;
+    clearInterval(respiro.timer);
+    respiro.timer = null;
+    aggiornaRespiro();
+    var esito = $('#respiro-esito');
+    if (!silenzioso && esito) esito.innerHTML = '';
+  }
+
+  function fineRespiro() {
+    interrompiRespiro(true);
+    var elenco = tutteLeDomande();
+    var voce = elenco[Math.floor(Math.random() * elenco.length)];
+    var esito = $('#respiro-esito');
+    if (!esito || !voce) return;
+    esito.innerHTML = '<div class="respiro-esito">' +
+      '<p class="occhiello">Un minuto è passato</p>' +
+      '<p class="gioco-frase">' + esc(voce.testo) + '</p>' +
+      '<p class="scheda-riga">dalla parola «' + esc(voce.parola.nome) + '»</p>' +
+      '<div class="gioco-azioni">' +
+      '<button class="bottone bottone-pieno" type="button" data-vai-al-diario>Scrivi nel diario</button>' +
+      '<button class="bottone" type="button" data-respiro-ancora>Un altro minuto</button>' +
+      '</div></div>';
+  }
+
+  /* ---------------------------------------------------------
+     Attività: la mia costellazione
+     --------------------------------------------------------- */
+  var POSTI = [
+    [70, 232], [150, 268], [240, 244], [322, 268], [404, 238], [486, 268], [556, 228],
+    [548, 140], [466, 108], [368, 138], [268, 108], [168, 140]
+  ];
+  var scelteCost = [];
+
+  function costellazioneHTML() {
+    return '<p class="attivita-nota">Scegli fino a tre parole che senti vicine adesso: la costellazione che ne nasce è la tua mappa di oggi.</p>' +
+      '<div class="cost-scelte" id="cost-scelte"></div>' +
+      '<div class="cost-tela" id="cost-tela"></div>' +
+      '<div class="cost-esito" id="cost-esito"></div>';
+  }
+
+  function fraseCostellazione() {
+    var nomi = scelteCost.map(function (n) { return parola(n).nome; });
+    if (!nomi.length) return '';
+    if (nomi.length === 1) return 'Oggi la mia speranza ha il volto di ' + nomi[0] + '.';
+    if (nomi.length === 2) return 'Oggi cammino con ' + nomi[0] + ' e ' + nomi[1] + '.';
+    return 'Oggi la mia speranza parte da ' + nomi[0] + ', attraversa ' + nomi[1] +
+      ' e si affida a ' + nomi[2] + '.';
+  }
+
+  function disegnaCostellazione() {
+    var scelte = $('#cost-scelte');
+    var tela = $('#cost-tela');
+    var esito = $('#cost-esito');
+    if (!scelte || !tela || !esito) return;
+
+    scelte.innerHTML = PAROLE.map(function (p) {
+      var attiva = scelteCost.indexOf(p.n) !== -1;
+      return '<button class="cost-parola" type="button" data-cost="' + p.n + '" aria-pressed="' +
+        attiva + '">' + (p.n < 10 ? '0' + p.n : p.n) + ' · ' + esc(p.nome) + '</button>';
+    }).join('');
+
+    var pezzi = ['<svg viewBox="0 0 600 320" role="img" aria-label="Costellazione delle parole scelte">'];
+    PAROLE.forEach(function (p, i) {
+      var xy = POSTI[i];
+      var scelta = scelteCost.indexOf(p.n) !== -1;
+      pezzi.push('<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="' + (scelta ? 6 : 3) +
+        '" class="cost-punto" data-scelta="' + scelta + '"></circle>');
+      if (scelta) {
+        pezzi.push('<text x="' + xy[0] + '" y="' + (xy[1] + 22) +
+          '" class="cost-etichetta" text-anchor="middle">' + esc(p.nome) + '</text>');
+      }
+    });
+    for (var i = 1; i < scelteCost.length; i++) {
+      var a = POSTI[scelteCost[i - 1] - 1];
+      var b = POSTI[scelteCost[i] - 1];
+      pezzi.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] +
+        '" class="cost-linea"></line>');
+    }
+    pezzi.push('</svg>');
+    tela.innerHTML = pezzi.join('');
+
+    if (!scelteCost.length) {
+      esito.innerHTML = '<p class="vuoto">Nessuna parola scelta: la costellazione compare qui.</p>';
+      return;
+    }
+    esito.innerHTML = '<p class="cost-frase">' + esc(fraseCostellazione()) + '</p>' +
+      '<ul class="cost-essenze">' + scelteCost.map(function (n) {
+        var p = parola(n);
+        return '<li><strong>' + esc(p.nome) + '</strong> — ' + esc(p.essenza) + '</li>';
+      }).join('') + '</ul>' +
+      '<div class="gioco-azioni">' +
+      '<button class="bottone bottone-pieno" type="button" id="cost-salva">Salva nel diario</button>' +
+      '<button class="bottone" type="button" id="cost-copia">Copia</button>' +
+      '<button class="bottone" type="button" id="cost-ricomincia">Ricomincia</button>' +
+      '</div>';
+  }
+
+  function scegliParolaCost(n) {
+    var pos = scelteCost.indexOf(n);
+    if (pos !== -1) scelteCost.splice(pos, 1);
+    else if (scelteCost.length >= 3) { scelteCost.shift(); scelteCost.push(n); }
+    else scelteCost.push(n);
+    disegnaCostellazione();
+  }
+
+
+  function collegaAttivita() {
+    var tabs = $('#attivita-tabs');
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-attivita]');
+        if (!b) return;
+        var id = b.getAttribute('data-attivita');
+        if (id === attivitaScelta) return;
+        interrompiRespiro(true);
+        attivitaScelta = id;
+        disegnaAttivita();
+      });
+    }
+
+    var corpo = $('#attivita-corpo');
+    if (!corpo) return;
+    corpo.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-gioco]');
+      if (g) {
+        var azione = g.getAttribute('data-gioco');
+        if (azione === 'si') rispondiGioco(true);
+        else if (azione === 'no') rispondiGioco(false);
+        else if (azione === 'avanti') avantiGioco();
+        else if (azione === 'ricomincia') ricominciaGioco();
+        return;
+      }
+      if (e.target.closest('#respiro-avvia')) { avviaRespiro(); return; }
+      if (e.target.closest('#respiro-stop')) { interrompiRespiro(); return; }
+      if (e.target.closest('[data-respiro-ancora]')) { avviaRespiro(); aggiornaRespiro(); return; }
+      if (e.target.closest('[data-vai-al-diario]')) {
+        var sezione = $('#diario');
+        var area = $('#diario-testo');
+        if (sezione) sezione.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (area) setTimeout(function () { area.focus({ preventScroll: true }); }, 420);
+        return;
+      }
+      var c = e.target.closest('[data-cost]');
+      if (c) { scegliParolaCost(parseInt(c.getAttribute('data-cost'), 10)); return; }
+      if (e.target.closest('#cost-salva')) {
+        var frase = fraseCostellazione();
+        var bottoneSalva = $('#cost-salva');
+        if (frase && aggiungiVoce(frase, 'desiderio')) {
+          var statoTesto = $('#diario-stato');
+          if (statoTesto) statoTesto.textContent = 'Costellazione salvata nel diario';
+          if (bottoneSalva) {
+            bottoneSalva.textContent = 'Salvata ✓';
+            setTimeout(function () { bottoneSalva.textContent = 'Salva nel diario'; }, 2200);
+          }
+        }
+        return;
+      }
+      if (e.target.closest('#cost-copia')) {
+        copiaTesto(fraseCostellazione(), e.target.closest('#cost-copia'));
+        return;
+      }
+      if (e.target.closest('#cost-ricomincia')) {
+        scelteCost = [];
+        disegnaCostellazione();
+      }
+    });
+  }
+
+
   function collegaBarra() {
     var barra = $('#barra');
     var avanzamento = $('#avanzamento');
@@ -964,16 +1510,20 @@
     applicaTema(stato.tema);
     disegnaIntro();
     avviaBussola();
+    disegnaAttivita();
     disegnaChip();
     disegnaMovimenti();
     aggiornaProgresso();
     disegnaBiblioTabs();
     disegnaBiblio();
     disegnaDomanda();
+    disegnaGuida();
     collegaBussola();
+    collegaAttivita();
     collegaPannello();
     collegaBiblio();
     collegaDiario();
+    collegaGuida();
     collegaParole();
     collegaBarra();
     avviaCielo();

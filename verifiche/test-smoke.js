@@ -81,11 +81,67 @@ verifica('ricerca filtra le carte', $$('#movimenti .carta').length === 1, String
 cerca.value = '';
 cerca.dispatchEvent(new window.Event('input', { bubbles: true }));
 
-// --- diario
+// --- diario (voci con emozione)
 const area = $('#diario-testo');
-area.value = 'Oggi la speranza ha la forma di una telefonata.';
-area.dispatchEvent(new window.Event('input', { bubbles: true }));
 verifica('domanda del diario', !!$('#diario-domanda .domanda'));
+verifica('emozioni: 5 pulsanti', $$('#diario-emozioni .emozione').length === 5, String($$('#diario-emozioni .emozione').length));
+verifica('diario: avviso se vuoto', $$('#diario-voci .vuoto').length === 1);
+$$('#diario-emozioni .emozione')[0].click();
+area.value = 'Oggi la speranza ha la forma di una telefonata.';
+$('#diario-aggiungi').click();
+verifica('diario: voce aggiunta', $$('#diario-voci .voce').length === 1, String($$('#diario-voci .voce').length));
+verifica('diario: emozione registrata', $$('#diario-voci .voce-emozione').length === 1);
+verifica('diario: textarea svuotata', area.value === '');
+area.value = 'Seconda voce di prova.';
+$('#diario-aggiungi').click();
+verifica('diario: due voci', $$('#diario-voci .voce').length === 2, String($$('#diario-voci .voce').length));
+window.confirm = () => true;
+$$('#diario-voci [data-elimina]')[0].click();
+verifica('diario: voce eliminata', $$('#diario-voci .voce').length === 1, String($$('#diario-voci .voce').length));
+
+// --- attività: schede, gioco, costellazione
+verifica('attività: 3 schede', $$('#attivita-tabs .attivita-tab').length === 3, String($$('#attivita-tabs .attivita-tab').length));
+verifica('gioco: prima affermazione', !!$('.gioco-frase'));
+const prima = $('.gioco-frase').textContent;
+$$('.gioco-scelte .bottone')[0].click();
+verifica('gioco: mostra feedback', !!$('.gioco-feedback'));
+verifica('gioco: avanzamento barra', $('#gioco-barra').style.width === '10%', $('#gioco-barra').style.width);
+$('[data-gioco="avanti"]').click();
+verifica('gioco: seconda affermazione', $('.gioco-frase').textContent !== prima);
+for (let i = 0; i < 12 && !$('.gioco-punteggio'); i++) {
+  const scelte = $$('.gioco-scelte .bottone');
+  if (scelte.length) scelte[0].click();
+  const avanti = $('[data-gioco="avanti"]');
+  if (avanti) avanti.click();
+}
+verifica('gioco: risultato finale', !!$('.gioco-punteggio'), $('.gioco-punteggio') && $('.gioco-punteggio').textContent);
+
+// costellazione
+$$('#attivita-tabs .attivita-tab')[2].click();
+verifica('costellazione: 12 parole', $$('#cost-scelte .cost-parola').length === 12, String($$('#cost-scelte .cost-parola').length));
+$$('#cost-scelte .cost-parola')[0].click();
+$$('#cost-scelte .cost-parola')[5].click();
+verifica('costellazione: due punti scelti', $$('#cost-tela .cost-punto[data-scelta="true"]').length === 2);
+verifica('costellazione: una linea', $$('#cost-tela .cost-linea').length === 1);
+verifica('costellazione: frase', !!$('.cost-frase'));
+$('#cost-salva').click();
+verifica('costellazione: salvata nel diario', $$('#diario-voci .voce').length === 2, String($$('#diario-voci .voce').length));
+
+// respiro
+$$('#attivita-tabs .attivita-tab')[1].click();
+verifica('respiro: cerchio presente', !!$('#respiro .respiro-cerchio'));
+$('#respiro-avvia').click();
+verifica('respiro: avviato', $('#respiro').classList.contains('attivo'));
+$('#respiro-stop').click();
+verifica('respiro: interrotto', !$('#respiro').classList.contains('attivo'));
+
+// --- parola guida
+$$('#movimenti .carta')[2].click();
+$('#pannello-guida').click();
+verifica('guida: parola impostata', $('#guida').hidden === false && !!$('.guida-parola'), $('.guida-parola') && $('.guida-parola').textContent);
+verifica('guida: pulsante attivo', $('#pannello-guida').getAttribute('aria-pressed') === 'true');
+$('#guida-togli') ? null : null;
+$('#pannello-chiudi').click();
 
 // --- tema
 const tema = $('#tema');
