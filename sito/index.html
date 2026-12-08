@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="notte">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speranza · Dodici parole per abitare il futuro</title>
+<meta name="description" content="Un percorso interattivo sul tema della speranza: dodici parole per attraversare il presente e abitare il futuro. Riflessioni, domande, testi, musica, libri, arte e cinema.">
+<meta name="author" content="prof. Riefolo Giovanni — docente IRC al Ferraris Fermi di Verona">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070b1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b1c'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='%23f4c777'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<a class="salta" href="#speranza">Salta al contenuto</a>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<div class="alone" aria-hidden="true"></div>
+<div class="avanzamento" id="avanzamento" aria-hidden="true"></div>
+
+<header class="barra" id="barra">
+  <a class="marchio" href="#inizio" aria-label="Speranza, torna all'inizio">
+    <span class="marchio-segno" aria-hidden="true">✦</span>
+    <span class="marchio-testo">Speranza</span>
+  </a>
+  <nav class="nav" aria-label="Sezioni del percorso">
+    <a href="#speranza">La speranza</a>
+    <a href="#bussola">Bussola</a>
+    <a href="#parole">Le dodici parole</a>
+    <a href="#biblioteca">Biblioteca</a>
+    <a href="#diario">Diario</a>
+  </nav>
+  <div class="barra-azioni">
+    <button class="progresso" id="progresso" type="button" aria-label="Parole esplorate: 0 su 12">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="progresso-fondo" cx="22" cy="22" r="18"></circle>
+        <circle class="progresso-arco" id="progresso-arco" cx="22" cy="22" r="18"></circle>
+      </svg>
+      <span id="progresso-num">0/12</span>
+    </button>
+    <button class="tema" id="tema" type="button" aria-label="Cambia atmosfera: notte o alba">
+      <span class="tema-icona" id="tema-icona" aria-hidden="true">☾</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inizio">
+    <div class="hero-interno">
+      <p class="occhiello">Un percorso sul tema della speranza</p>
+      <h1 class="hero-titolo">Speranza</h1>
+      <p class="hero-sotto">Dodici parole per abitare il futuro</p>
+      <p class="hero-cura">A cura del prof. Riefolo Giovanni, docente IRC al Ferraris Fermi di Verona</p>
+      <p class="hero-testo">Non un ottimismo da manuale, ma un esercizio quotidiano: dodici parole che la speranza usa per farsi concreta, con domande, testimonianze, musica, libri, arte e cinema.</p>
+      <ul class="numeri" id="numeri" aria-label="Cosa contiene il percorso"></ul>
+      <div class="hero-azioni">
+        <a class="bottone bottone-pieno" href="#parole">Inizia dalle parole</a>
+        <a class="bottone" href="#bussola">Scegli da dove partire</a>
+      </div>
+      <figure class="hero-versetto">
+        <blockquote>Spera nel Signore, sii forte, si rinsaldi il tuo cuore e spera nel Signore.</blockquote>
+        <figcaption>Salmo 27,14</figcaption>
+      </figure>
+    </div>
+    <a class="scorri" href="#speranza" aria-label="Scorri al contenuto"><span aria-hidden="true"></span></a>
+  </section>
+
+  <section class="sezione" id="speranza">
+    <div class="contenitore">
+      <div class="sezione-testa">
+        <p class="occhiello">Il punto di partenza</p>
+        <h2>Che cosa è la speranza</h2>
+      </div>
+      <div class="intro-griglia" id="intro-griglia"></div>
+      <div class="non-e" id="non-e"></div>
+      <div class="come" id="come"></div>
+    </div>
+  </section>
+
+  <section class="sezione sezione-bussola" id="bussola">
+    <div class="contenitore">
+      <div class="sezione-testa">
+        <p class="occhiello">Bussola della speranza</p>
+        <h2>Da dove ripartire, adesso?</h2>
+        <p class="sezione-testo" id="bussola-intro"></p>
+      </div>
+      <div class="bussola" id="bussola-cornice">
+        <div class="bussola-testata">
+          <span id="bussola-passo">Domanda 1 di 5</span>
+          <div class="bussola-barra"><span id="bussola-barra"></span></div>
+        </div>
+        <div id="bussola-corpo"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="sezione" id="parole">
+    <div class="contenitore">
+      <div class="sezione-testa">
+        <p class="occhiello">Il percorso</p>
+        <h2>Le dodici parole della speranza</h2>
+        <p class="sezione-testo">Tre movimenti, dodici parole. Apri una parola per attraversarne le stanze: lo sguardo, le domande, il testo biblico, la testimonianza, la musica, i libri, l'arte, il cinema, il laboratorio.</p>
+      </div>
+      <div class="costellazione" id="costellazione" aria-hidden="true"></div>
+      <div class="filtri">
+        <label class="cerca">
+          <span class="visually-hidden">Cerca una parola</span>
+          <input type="search" id="cerca" placeholder="Cerca una parola..." autocomplete="off">
+        </label>
+        <div class="chip-filtri" id="chip-filtri" role="group" aria-label="Filtra per movimento"></div>
+      </div>
+      <div class="movimenti" id="movimenti"></div>
+      <p class="nessun-risultato" id="nessun-risultato" hidden>Nessuna parola corrisponde alla ricerca.</p>
+    </div>
+  </section>
+
+  <section class="sezione" id="biblioteca">
+    <div class="contenitore">
+      <div class="sezione-testa">
+        <p class="occhiello">Le stanze comuni</p>
+        <h2>Biblioteca, playlist e schermi</h2>
+        <p class="sezione-testo">Tutte le opere citate lungo il percorso, raccolte in un unico posto. Clicca un titolo per aprire la parola da cui nasce.</p>
+      </div>
+      <div class="biblio-tabs" id="biblio-tabs" role="tablist" aria-label="Tipo di opere"></div>
+      <div class="biblio-cerca">
+        <label class="cerca">
+          <span class="visually-hidden">Filtra le opere</span>
+          <input type="search" id="biblio-filtro" placeholder="Filtra per titolo o autore..." autocomplete="off">
+        </label>
+        <button class="bottone bottone-minuto" id="copia-lista" type="button">Copia la lista</button>
+      </div>
+      <div class="biblio-lista" id="biblio-lista"></div>
+    </div>
+  </section>
+
+  <section class="sezione sezione-diario" id="diario">
+    <div class="contenitore">
+      <div class="sezione-testa">
+        <p class="occhiello">Il tuo spazio</p>
+        <h2>Diario della speranza</h2>
+        <p class="sezione-testo">Una domanda, una frase, una promessa: ciò che scrivi resta soltanto sul tuo dispositivo, nessun dato lascia il browser.</p>
+      </div>
+      <div class="diario-griglia">
+        <div class="diario-domanda" id="diario-domanda"></div>
+        <div class="diario-scrittura">
+          <label for="diario-testo" class="visually-hidden">Scrivi nel diario</label>
+          <textarea id="diario-testo" rows="10" placeholder="Oggi la speranza ha la forma di..."></textarea>
+          <div class="diario-barra">
+            <span id="diario-stato">Salvataggio automatico attivo</span>
+            <div class="diario-bottoni">
+              <button class="bottone bottone-minuto" id="diario-scarica" type="button">Scarica il diario</button>
+              <button class="bottone bottone-minuto" id="diario-svuota" type="button">Svuota</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="piede">
+  <div class="contenitore piede-interno">
+    <p class="piede-titolo">Speranza · Dodici parole per abitare il futuro</p>
+    <p class="piede-cura">A cura del prof. Riefolo Giovanni, docente IRC al Ferraris Fermi di Verona</p>
+    <p class="piede-testo">Percorso tematico sulla speranza costruito a partire dai contenuti di un sussidio per giovani: testi rielaborati, riferimenti alle opere mantenuti, senza testi di preghiera e senza riferimenti a celebrazioni particolari. Le citazioni musicali e letterarie sono proposte in forma di analisi e brevi estratti.</p>
+    <p class="piede-nota">I tuoi dati (parole esplorate, diario, atmosfera) restano in questo browser.</p>
+  </div>
+</footer>
+
+<div class="velo" id="velo" hidden></div>
+<aside class="pannello" id="pannello" role="dialog" aria-modal="true" aria-labelledby="pannello-titolo" hidden>
+  <div class="pannello-barra">
+    <button class="pannello-chiudi" id="pannello-chiudi" type="button" aria-label="Chiudi la parola">✕</button>
+    <div class="pannello-nav">
+      <button id="pannello-precedente" type="button" aria-label="Parola precedente">←</button>
+      <button id="pannello-successiva" type="button" aria-label="Parola successiva">→</button>
+    </div>
+  </div>
+  <div class="pannello-corpo" id="pannello-corpo"></div>
+</aside>
+
+<script src="dati.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

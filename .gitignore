@@ -1,0 +1,22 @@
+# materiale di lavoro (rigenerabile dal PDF, tenuto fuori dal repository)
+strumenti/estratto.txt
+strumenti/paragrafi.json
+strumenti/blocchi.json
+strumenti/contenuti_raw.json
+strumenti/contenuti2.json
+*.pdf
+
+# screenshot e report delle verifiche visive
+ux-evidence/
+
+# dipendenze e log dei test
+node_modules/
+package-lock.json
+verifiche/*.log
+
+# file temporanei e di sistema
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+.freebuff/

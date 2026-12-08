@@ -1,0 +1,14 @@
+{
+  "name": "speranza-verifiche",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test dell'interfaccia del sito Speranza (jsdom) e controllo sintattico del CSS (css-tree)",
+  "scripts": {
+    "test": "node test-smoke.js",
+    "css": "node controlla-css.js"
+  },
+  "devDependencies": {
+    "css-tree": "^3.2.1",
+    "jsdom": "^31.0.1"
+  }
+}
