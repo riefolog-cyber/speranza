@@ -1,5 +1,7 @@
 # Speranza · Dodici parole per abitare il futuro
 
+**🌐 Online: <https://riefolog-cyber.github.io/speranza/>**
+
 Sito web interattivo a tema **speranza**, costruito rielaborando i contenuti del sussidio
 per giovani *Pellegrini di speranza* (Conferenza Episcopale Italiana, 2024) e trasformandoli
 in un percorso autonomo e generale sul tema.
@@ -113,7 +115,24 @@ non serve alcun server, database o compilazione. Due strade possibili.
 
 ### GitHub Pages (consigliata)
 
-1. Crea un repository su GitHub (pubblico) e carica il progetto:
+Il repository è già configurato: **ogni `git push` su `main` ripubblica il sito**.
+
+```
+git add .
+git commit -m "Descrizione della modifica"
+git push
+```
+
+Il workflow `.github/workflows/pubblica-pages.yml` pubblica la sola cartella `sito/` a ogni
+push su `main`; l'indirizzo è `https://riefolog-cyber.github.io/speranza/` (primo deploy:
+1-2 minuti, poi pochi secondi).
+
+Per un **dominio personalizzato**: **Settings → Pages → Custom domain** e un record `CNAME`
+dal provider del dominio.
+
+Per **rifare il repository da zero**:
+
+1. Crea un repository pubblico e carica il progetto:
 
    ```
    git init
@@ -125,11 +144,6 @@ non serve alcun server, database o compilazione. Due strade possibili.
    ```
 
 2. Nel repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Il workflow `.github/workflows/pubblica-pages.yml` pubblica automaticamente la sola
-   cartella `sito/` a ogni push su `main`. Dopo il primo push il sito è online su
-   `https://UTENTE.github.io/REPO/` (il primo deploy richiede 1-2 minuti).
-4. (Facoltativo) un dominio personalizzato: **Settings → Pages → Custom domain** e un record
-   `CNAME` dal provider del dominio.
 
 Il progetto resta completo nel repository (pipeline in `strumenti/`, test in `verifiche/`), ma
 online finisce solo il sito: nessun file di lavoro viene pubblicato. Tutti i collegamenti sono
