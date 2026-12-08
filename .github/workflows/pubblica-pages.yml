@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy2.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7
@@ -35,3 +35,17 @@ jobs:
       - name: Pubblica
         id: deploy
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Attende prima di riprovare
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+
+      - name: Pubblica (nuovo tentativo)
+        if: steps.deploy.outcome == 'failure'
+        id: deploy2
+        uses: actions/deploy-pages@v5
+
+      - name: Esito
+        if: steps.deploy.outcome == 'failure'
+        run: echo "Primo tentativo non riuscito (errore transitorio delle API); pubblicazione completata al secondo tentativo."
