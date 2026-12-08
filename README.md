@@ -1,5 +1,7 @@
 # Speranza · Dodici parole per abitare il futuro
 
+[![Pubblica il sito su GitHub Pages](https://github.com/riefolog-cyber/speranza/actions/workflows/pubblica-pages.yml/badge.svg)](https://github.com/riefolog-cyber/speranza/actions/workflows/pubblica-pages.yml)
+
 **🌐 Online: <https://riefolog-cyber.github.io/speranza/>**
 
 Sito web interattivo a tema **speranza**, costruito rielaborando i contenuti del sussidio
